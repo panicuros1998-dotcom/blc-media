@@ -1,0 +1,33 @@
+<meta charset=utf8><style>
+@font-face{font-family:P;src:url(file:///usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf);font-weight:700}
+@font-face{font-family:P;src:url(file:///usr/share/fonts/truetype/google-fonts/Poppins-Medium.ttf);font-weight:500}
+@font-face{font-family:P;src:url(file:///usr/share/fonts/truetype/google-fonts/Poppins-Regular.ttf);font-weight:400}
+body{margin:0}</style><canvas width=1080 height=1920></canvas><script>
+const c=document.querySelector('canvas').getContext('2d'),D='#1F2529',A='#383E42',Y='#F6B733',L='#E9EDEE';
+const cl=x=>Math.max(0,Math.min(1,x)),ez=x=>1-Math.pow(1-cl(x),4),io=x=>{x=cl(x);return x*x*(3-2*x)};
+const S=[['Ram','Mora da stoji pravo.','Od njega kreće sve.'],['Krilo','Deo koji se otvara','i nosi staklo.'],['Staklo','Dva ili tri sloja,','sa gasom između.'],['Dihtung','Guma koja zaustavlja','promaju i buku.'],['Okov','Ručka i mehanizam koji','čvrsto zatvaraju krilo.'],['Roletna','Hlad leti,','topliji prozor zimi.']];
+const T0=2.3,ST=1.7,TE=T0+S.length*ST,DUR=TE+3;window.DUR=DUR;
+const X=190,YY=800,W=700,H=740;
+function mix(a,b,t){const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));a=h(a);b=h(b);return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t))})`}
+function ring(x,y,w,h,t,col){c.fillStyle=col;c.beginPath();c.rect(x,y,w,h);c.rect(x+t,y+t,w-2*t,h-2*t);c.fill('evenodd');c.strokeStyle='#0004';c.lineWidth=2;c.strokeRect(x,y,w,h);c.strokeRect(x+t,y+t,w-2*t,h-2*t)}
+function lay(p,dx,dy,f){if(p<=0)return;c.save();c.globalAlpha=cl(p*2.5);c.translate(dx*(1-p),dy*(1-p));f();c.restore()}
+function txt(s,x,y,z,w,col,a=1){c.globalAlpha=a;c.fillStyle=col;c.font=`${w} ${z}px P`;c.letterSpacing=z>70?'-3px':'0px';c.fillText(s,x,y);c.globalAlpha=1}
+function render(t){
+ const n=io((t-TE)/.8),bg=mix(L,D,n),fg=mix(D,'#FFFFFF',n),hook=t<T0;
+ c.fillStyle=bg;c.fillRect(0,0,1080,1920);
+ const P=i=>{const out=ez((t-1.8)/.45);return t<T0?1-out:ez((t-T0-i*ST)/.6)};
+ lay(P(0),0,260,()=>ring(X,YY,W,H,44,A));
+ const sw=(W-88)/2;
+ for(const k of[0,1]){const sx=X+44+k*sw,d=k?1:-1;
+  lay(P(2),0,-300,()=>{const g=c.createLinearGradient(0,YY,0,YY+H);g.addColorStop(0,mix('#A9C6D3','#FFD67A',n));g.addColorStop(1,mix('#DCE8EC',Y,n));c.fillStyle=g;const gx=sx+40,gy=YY+84,gw=sw-80,gh=H-168;c.fillRect(gx,gy,gw,gh);c.fillStyle='#ffffff38';c.beginPath();c.moveTo(gx+20,gy+gh);c.lineTo(gx+gw*.6,gy);c.lineTo(gx+gw*.85,gy);c.lineTo(gx+gw*.35,gy+gh);c.fill()});
+  lay(P(1),d*330,0,()=>ring(sx+4,YY+48,sw-8,H-96,38,'#59636A'));
+  lay(P(3),0,0,()=>{const hi=t>T0?1-io((t-T0-4*ST)/.5):0;c.strokeStyle=hi>0?mix('#15191C',Y,hi):'#15191C';c.lineWidth=7;const l=2*(sw-80+H-168);c.setLineDash([l*P(3),l]);c.strokeRect(sx+42,YY+86,sw-84,H-172);c.setLineDash([])});
+ }
+ lay(P(4),0,200,()=>{c.fillStyle='#D5DBDE';c.beginPath();c.roundRect(X+W/2-33,YY+H/2-16,26,46,6);c.fill();c.beginPath();c.roundRect(X+W/2-29,YY+H/2,18,120,9);c.fill()});
+ lay(P(5),0,-120,()=>{c.fillStyle='#59636A';c.fillRect(X-14,YY-84,W+28,84);c.strokeStyle='#0004';c.strokeRect(X-14,YY-84,W+28,84);
+  const s=t<T0?.12:.12+.5*io((t-T0-5*ST-.45)/.8)*(1-io((t-TE)/1));const h=H*s;c.save();c.beginPath();c.rect(X+10,YY,W-20,h);c.clip();for(let y=h-34;y>-34;y-=34){c.fillStyle='#A7B0B5';c.fillRect(X+10,YY+y,W-20,31);c.fillStyle='#7F898E';c.fillRect(X+10,YY+y+29,W-20,5)}c.restore()});
+ txt('Petar Pan Semlin',72,290,34,700,fg);
+ if(t<T0){const a=1-io((t-1.9)/.3);txt('Od čega je',72,440,112,700,fg,a);txt('dobar prozor?',72,560,112,700,fg,a)}
+ else if(t<TE){const i=Math.min(S.length-1,Math.floor((t-T0)/ST)),u=t-T0-i*ST,a=io(u/.2)*(1-io((u-ST+.15)/.15));txt(`${i+1}. ${S[i][0]}`,72,430,120,700,fg,a);txt(S[i][1],72,520,52,400,fg,a);txt(S[i][2],72,590,52,400,fg,a)}
+ else{const a=io((t-TE-.2)/.5);txt('Sve iz jedne kuće.',72,430,104,700,fg,a);txt('Proizvodnja i ugradnja',72,510,48,400,fg,a);c.globalAlpha=a;c.fillStyle=Y;c.fillRect(72,555,500,104);txt('064 999 7771',104,632,64,700,D,a)}
+}</script>
