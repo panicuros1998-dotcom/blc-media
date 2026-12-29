@@ -1,0 +1,70 @@
+<meta charset=utf8><style>
+@font-face{font-family:P;src:url(file:///usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf);font-weight:700}
+@font-face{font-family:P;src:url(file:///usr/share/fonts/truetype/google-fonts/Poppins-Medium.ttf);font-weight:500}
+@font-face{font-family:P;src:url(file:///usr/share/fonts/truetype/google-fonts/Poppins-Regular.ttf);font-weight:400}
+body{margin:0}</style><canvas width=1080 height=1920></canvas><script>
+// Presek kroz zid: roletna leti i zimi. window.STORY=1 daje kadar za istoriju.
+const c=document.querySelector('canvas').getContext('2d'),D='#1F2529',A='#383E42',Y='#F6B733',L='#E9EDEE';
+const cl=x=>Math.max(0,Math.min(1,x)),io=x=>{x=cl(x);return x*x*(3-2*x)};
+function mix(a,b,t){const h=s=>s[0]=='#'?[1,3,5].map(i=>parseInt(s.substr(i,2),16)):s.match(/\d+/g).map(Number);a=h(a);b=h(b);return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t))})`}
+const T=[2.3,5.2,7.9,10.7,13.3];window.DUR=16.3;
+const S=[['Leti, dignuta','Oko 76% sunca uđe kroz običan','dvoslojni prozor i greje sobu.'],['Leti, spuštena','Sunce ostaje napolju,','pre nego što stigne do stakla.'],['Zimi, dignuta','Oko 30% toplote od grejanja','ode kroz prozore.'],['Zimi, spuštena','Uveče je spusti: još jedan sloj','između stakla i hladnoće.']];
+const W0=440,W1=560,OT=900,OB=1360,FL=1560,RF=760;
+function txt(s,x,y,z,w,col,a=1){c.globalAlpha=a;c.fillStyle=col;c.font=`${w} ${z}px P`;c.letterSpacing=z>70?'-3px':'0px';c.fillText(s,x,y);c.globalAlpha=1}
+function R(x,y,w,h,col,r=0){c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+function render(t){
+ const w=io((t-T[2]+.15)/.6);
+ const s=t<T[0]?1-io((t-.5)/1.2):t<T[2]-.15?io((t-T[1])/.9):t<T[3]?1-io((t-T[2]+.15)/.5):t<T[4]?io((t-T[3])/.9):1-.45*io((t-T[4])/1);
+ const hot=io((t-1.2)/3.2)*(1-io((t-T[1]-.4)/1.8)),cold=io((t-T[2]-.3)/2)*(1-io((t-T[3]-.5)/1.6));
+ const fg=mix(D,'#FFFFFF',w);
+ c.fillStyle=mix('#C9DDE6',D,w);c.fillRect(0,0,1080,1920);
+ // sunce, mesec, sneg
+ c.globalAlpha=1-w;c.fillStyle='#F6B73355';c.beginPath();c.arc(110,790,112+5*Math.sin(t*3),0,7);c.fill();c.fillStyle=Y;c.beginPath();c.arc(110,790,78,0,7);c.fill();
+ c.globalAlpha=w;c.fillStyle='#DCE4E8';c.beginPath();c.arc(130,800,56,0,7);c.fill();c.fillStyle=D;c.beginPath();c.arc(156,784,50,0,7);c.fill();
+ c.fillStyle='#fff';for(let i=0;i<46;i++){const y=690+((i*137+t*(70+i%5*18))%870),x=(i*83.7)%430+14*Math.sin(t+i);c.globalAlpha=w*.75;c.beginPath();c.arc(x,y,3+i%4,0,7);c.fill()}c.globalAlpha=1;
+ // soba
+ let room=mix('#F2F4F3','#F2A469',hot*.85);if(w>0)room=mix(room,mix('#F5C477','#8FA6B3',cold),w);
+ c.fillStyle=room;c.fillRect(W1,RF,1080-W1,FL-RF);
+ // mrak u sobi dok je roletna spuštena leti
+ if(w<1){c.globalAlpha=.42*s*(1-w);c.fillStyle='#24333C';c.fillRect(W1,RF,1080-W1,FL-RF);c.globalAlpha=1}
+ // lampa, fotelja
+ R(1008,1180,8,370,A);R(970,1540,84,20,A,8);c.fillStyle=mix('#D5DBDE',Y,w);c.beginPath();c.moveTo(975,1100);c.lineTo(1049,1100);c.lineTo(1072,1190);c.lineTo(952,1190);c.fill();
+ R(700,1330,46,200,'#59636A',20);R(720,1290,220,190,'#6B767D',26);R(700,1440,260,90,'#59636A',18);R(916,1390,46,140,'#59636A',20);R(722,1528,14,32,A);R(926,1528,14,32,A);
+ // termometar
+ const lv=w<.5?.35+.55*hot:.72-.5*cold,tc=mix('#6FA3BC','#E2622F',cl((lv-.2)/.6));
+ R(796,850,48,250,'#fff',24);c.fillStyle=tc;c.beginPath();c.arc(820,1066,20,0,7);c.fill();R(813,1056-180*lv,14,180*lv+10,tc,7);
+ for(let i=0;i<5;i++)R(832,880+i*36,8,3,'#8C979C');
+ // tlo, ploče, zid
+ R(0,FL,1080,360,mix('#AEBBC0','#DDE5E9',w));R(W0,FL,640,46,'#59636A');R(W0,FL+46,640,314,A);
+ R(W0-30,RF-70,700,70,A);if(w>0){c.globalAlpha=w;R(W0-36,RF-92,700,26,'#fff',13);c.globalAlpha=1}
+ const wall=(y,h)=>{R(W0,y,34,h,'#F4F1EA');R(W0+34,y,W1-W0-34,h,'#B9774F');c.fillStyle='#0002';for(let k=y+34;k<y+h;k+=34)c.fillRect(W0+34,k,W1-W0-34,3)};
+ wall(RF,OT-RF);wall(OB,FL-OB);
+ // prozor u preseku
+ c.fillStyle=mix(mix('#DCE8EC','#F6D28F',hot*(1-w)),room,.5);c.fillRect(W0,OT,W1-W0,OB-OT);
+ for(const y of[OT,OB-44]){R(478,y,64,44,'#fff',4);R(488,y+10,18,24,'#C9D3D7',3);R(514,y+10,18,24,'#C9D3D7',3)}
+ R(490,OT+40,12,OB-OT-80,'#7FB0C4');R(518,OT+40,12,OB-OT-80,'#7FB0C4');
+ R(W0-26,OB,74,14,A);R(530,OB,56,16,'#fff');
+ // sunčevi zraci
+ const sb=OT+4+(OB-OT-8)*s;
+ if(w<1)for(let i=0;i<5;i++){const yc=950+i*84,k=.42,yy=x=>yc+(x-W0)*k,blk=yc<sb+6,x0=170-i*30,xe=blk?W0-2:Math.min(1060,W0+(FL-yc)/k);
+  c.lineCap='round';c.strokeStyle='#F6B733';c.lineWidth=30;c.globalAlpha=.38*(1-w);c.beginPath();c.moveTo(x0,yy(x0));c.lineTo(xe,yy(xe));c.stroke();
+  c.strokeStyle='#FF9F1A';c.lineWidth=9;c.globalAlpha=(1-w);c.setLineDash([34,40]);c.lineDashOffset=-t*190-i*20;c.beginPath();c.moveTo(x0,yy(x0));c.lineTo(xe,yy(xe));c.stroke();
+  if(blk){c.globalAlpha=.75*(1-w);c.beginPath();c.moveTo(W0-6,yc);c.lineTo(W0-170,yc+70);c.stroke()}
+  c.setLineDash([]);c.globalAlpha=1}
+ // toplota koja izlazi
+ if(w>0){const sh=t<T[4]?s:1;for(let i=0;i<4;i++){const yb=985+i*95,far=60+(400)*sh,on=w*io((t-T[2]-.3)/.5)*(1-.55*sh)*(1-io((t-T[4])/.4));
+  c.strokeStyle='#F08A3C';c.lineWidth=16;c.lineCap='round';c.lineJoin='round';c.globalAlpha=on;
+  const f=x=>yb+15*Math.sin(x/34+t*5+i);const p=cl((t-T[2]-.3-i*.12)/.9),xs=690,xe=xs-(xs-far)*io(p);
+  c.beginPath();for(let x=xs;x>=xe;x-=6)c.lineTo(x,f(x));c.stroke();
+  c.fillStyle='#F08A3C';c.beginPath();c.moveTo(xe-34,f(xe));c.lineTo(xe+6,f(xe)-28);c.lineTo(xe+6,f(xe)+28);c.fill();c.globalAlpha=1}}
+ // kutija i lamele
+ c.save();c.beginPath();c.rect(W0-30,OT-4,60,OB-OT+4);c.clip();for(let y=sb-30;y>OT-40;y-=32){R(W0-12,y,24,29,'#59636A',6);R(W0-8,y+4,6,20,'#8C979C',3)}c.restore();
+ R(W0-34,OT-96,92,96,'#59636A',8);c.fillStyle='#8C979C';c.beginPath();c.arc(W0+12,OT-48,20+18*(1-s),0,7);c.fill();c.fillStyle=A;c.beginPath();c.arc(W0+12,OT-48,8,0,7);c.fill();
+ txt('Napolju',72,1670,40,500,D);txt('Soba',W1+40,1670,40,500,'#fff');
+ // tekst
+ txt('Petar Pan Semlin',72,290,34,700,fg);
+ if(window.STORY){txt('Dignuta ili',72,430,112,700,fg);txt('spuštena?',72,545,112,700,fg);txt('Roletna leti i zimi, u novom rilsu.',72,630,46,500,fg);return}
+ if(t<T[0]){const a=1-io((t-T[0]+.25)/.25);txt('Roletna nije',72,450,120,700,fg,a);txt('samo za mrak.',72,575,120,700,fg,a)}
+ else if(t<T[4]){let i=3;while(t<T[i])i--;const u=t-T[i],a=io(u/.2)*(1-io((t-T[i+1]+.15)/.15));txt(S[i][0],72,430,112,700,fg,a);txt(S[i][1],72,525,52,500,fg,a);txt(S[i][2],72,595,52,500,fg,a)}
+ else{const a=io((t-T[4]-.05)/.4);txt('Roletne uz prozor.',72,425,104,700,fg,a);txt('Proizvodnja i ugradnja, PVC i ALU',72,500,48,500,fg,a);c.globalAlpha=a;c.fillStyle=Y;c.fillRect(72,540,500,104);txt('064 999 7771',104,617,64,700,D,a)}
+}</script>
