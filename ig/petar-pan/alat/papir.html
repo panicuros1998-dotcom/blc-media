@@ -1,0 +1,79 @@
+<meta charset=utf8><style>
+@font-face{font-family:P;src:url(file:///usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf);font-weight:700}
+@font-face{font-family:P;src:url(file:///usr/share/fonts/truetype/google-fonts/Poppins-Medium.ttf);font-weight:500}
+@font-face{font-family:P;src:url(file:///usr/share/fonts/truetype/google-fonts/Poppins-Regular.ttf);font-weight:400}
+body{margin:0}</style><canvas width=1080 height=1920></canvas><script>
+// Test papirom: duva li kroz prozor. window.STORY=1 daje kadar za istoriju.
+const c=document.querySelector('canvas').getContext('2d'),D='#1F2529',A='#383E42',Y='#F6B733',L='#E9EDEE';
+const cl=x=>Math.max(0,Math.min(1,x)),io=x=>{x=cl(x);return x*x*(3-2*x)};
+function mix(a,b,t){const h=s=>s[0]=='#'?[1,3,5].map(i=>parseInt(s.substr(i,2),16)):s.match(/\d+/g).map(Number);a=h(a);b=h(b);return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t))})`}
+const T=[2.3,5.1,7.6,10.1,13.2];window.DUR=16;
+const S=[['1. Stavi papir','Između krila i rama,','pa zatvori prozor.'],['2. Povuci ga','Izlazi bez otpora?','Tu ti beži toplota.'],['3. Ne mrda?','Tu dihtung dobro','zatvara.'],['Jednom godišnje','Proveri dihtung','i podmaži okov.']];
+const X=150,YY=790,W=620,H=600,CX=X+W/2,CY=YY+H/2,K=2600,F=40;
+const SX=X+22,SW=W-44,SH=H-44,TH=62;
+function txt(s,x,y,z,w,col,a=1){c.globalAlpha=a;c.fillStyle=col;c.font=`${w} ${z}px P`;c.letterSpacing=z>70?'-3px':'0px';c.fillText(s,x,y);c.globalAlpha=1}
+function R(x,y,w,h,col,r=0){c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+function tag(s,x,y,bg,fg,a){if(a<=0)return;c.font='700 44px P';c.letterSpacing='0px';const w=c.measureText(s).width+52;c.globalAlpha=a;R(x,y,w,76,bg);c.globalAlpha=1;txt(s,x+26,y+54,44,700,fg,a)}
+// tačka na krilu: u od šarke, v od sredine, d debljina ka spolja
+function P(u,v,d,a){const wx=SX+u*Math.cos(a)+d*Math.sin(a),z=u*Math.sin(a)-d*Math.cos(a),f=K/(K-z);return[CX+(wx-CX)*f,CY+v*f]}
+function poly(ps,col,st){c.beginPath();ps.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();if(col){c.fillStyle=col;c.fill()}if(st){c.strokeStyle=st;c.lineWidth=2;c.stroke()}}
+function sash(a,n,hw,t){
+ const h=SH/2,q=(u0,v0,u1,v1)=>[P(u0,v0,0,a),P(u1,v0,0,a),P(u1,v1,0,a),P(u0,v1,0,a)],b=58;
+ if(a>.02){poly([P(SW,-h,0,a),P(SW,-h,TH,a),P(SW,h,TH,a),P(SW,h,0,a)],'#C4CCD0','#0003');
+  const m=mix('#8C979C',Y,hw);poly([P(SW,-h+14,20,a),P(SW,-h+14,42,a),P(SW,h-14,42,a),P(SW,h-14,20,a)],m,'#0004');
+  for(const v of[-200,-70,70,200]){const p=P(SW,v,31,a);c.fillStyle=hw>.1?D:'#59636A';c.beginPath();c.ellipse(p[0],p[1],8+3*hw,14+4*hw,0,0,7);c.fill()}}
+ const g=c.createLinearGradient(0,YY,0,YY+H);g.addColorStop(0,mix('#9DB9C6','#FFD67A',n));g.addColorStop(1,mix('#D3E1E7',Y,n));
+ c.globalAlpha=.9;poly(q(b,-h+b,SW-b,h-b),g);c.globalAlpha=1;
+ c.globalAlpha=.25;poly([P(b+40,h-b,0,a),P(b+250,-h+b,0,a),P(b+340,-h+b,0,a),P(b+130,h-b,0,a)],'#fff');c.globalAlpha=1;
+ const o=q(0,-h,SW,h),i=q(b,-h+b,SW-b,h-b);c.beginPath();for(const r of[o,i.slice().reverse()]){r.forEach((p,k)=>k?c.lineTo(...p):c.moveTo(...p));c.closePath()}
+ c.fillStyle='#FFFFFF';c.fill();c.strokeStyle='#0003';c.lineWidth=2;c.stroke();
+ poly(q(SW-40,-22,SW-16,26),'#8C979C');poly(q(SW-36,0,SW-20,112),'#59636A');
+}
+function paper(x,y,sk){c.save();c.translate(x,y);c.transform(1,sk,0,1,0,0);c.shadowColor='#0005';c.shadowBlur=18;c.shadowOffsetY=8;R(0,0,320,190,Y);c.shadowColor='transparent';for(let i=0;i<4;i++)R(112,38+i*34,i==3?90:170,8,'#1F252966',4);c.restore()}
+function arrow(x,y,a){if(a<=0)return;c.globalAlpha=a;c.strokeStyle=c.fillStyle=D;c.lineWidth=14;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(x+110,y);c.stroke();c.beginPath();c.moveTo(x+150,y);c.lineTo(x+100,y-36);c.lineTo(x+100,y+36);c.fill();c.globalAlpha=1}
+function wind(t,a){if(a<=0)return;c.lineCap='round';for(let i=0;i<7;i++){const y=YY+60+i*80,ph=(t*.9+i*.37)%1,x0=X+W-34+ph*120;c.strokeStyle='#3F87A6';c.lineWidth=i%2?9:13;c.globalAlpha=a*Math.sin(Math.PI*ph);c.beginPath();for(let k=0;k<=170;k+=8){const xx=x0+k,yy=y+16*Math.sin(k/30+t*6+i);k?c.lineTo(xx,yy):c.moveTo(xx,yy)}c.stroke()}c.globalAlpha=1}
+function render(t){
+ const n=io((t-T[4])/.7),fg=mix(D,'#FFFFFF',n);
+ // ugao krila
+ const O=.72,bump=(s,u,d,e)=>io((t-s)/u)*(1-io((t-d)/e));
+ const a=O*bump(T[0],.6,T[0]+1.5,.7)+.5*bump(T[2],.35,T[2]+.55,.4)+O*bump(T[3],.6,T[4],.6);
+ const leak=t<T[0]?1-io((t-T[0]+.3)/.3):t>T[1]&&t<T[2]?io((t-T[1]-.9)/.4)*(1-io((t-T[2])/.3)):0;
+ c.fillStyle=mix('#CBD6DB',D,n);c.fillRect(0,0,1080,1920);
+ R(0,1740,1080,180,mix('#8F7A66','#15191C',n));R(0,1720,1080,24,mix('#F4F6F6',A,n));
+ // radijator
+ for(let i=0;i<9;i++)R(X+30+i*64,1520,52,170,mix('#F4F6F6','#59636A',n),14);R(X+20,1548,W-40,18,mix('#DDE3E6',A,n),9);R(X+20,1642,W-40,18,mix('#DDE3E6',A,n),9);
+ // napolju
+ R(X,YY,W,H,mix('#6F8C9B','#2C383F',n));c.save();c.beginPath();c.rect(X,YY,W,H);c.clip();
+ c.fillStyle=mix('#E4ECEF','#4A5A64',n);c.beginPath();c.ellipse(CX-80,YY+H+60,520,170,0,0,7);c.fill();c.fillStyle='#fff';
+ for(let i=0;i<50;i++){const y=YY+((i*137+t*(60+i%5*18))%H),x=X+(i*83.7+20*Math.sin(t+i)+W)%W;c.globalAlpha=.85;c.beginPath();c.arc(x,y,3+i%4,0,7);c.fill()}c.globalAlpha=1;c.restore();
+ // ram
+ const s4=t>=T[3]?io((t-T[3]-.5)/.4)*(1-io((t-T[4])/.3)):0;
+ c.fillStyle='#F7F9F9';c.beginPath();c.rect(X-12,YY-12,W+24,H+24);c.rect(X+F,YY+F,W-2*F,H-2*F);c.fill('evenodd');c.strokeStyle='#0003';c.lineWidth=2;c.strokeRect(X-12,YY-12,W+24,H+24);
+ c.strokeStyle=mix('#15191C',Y,s4);c.lineWidth=8+8*s4;c.strokeRect(X+F,YY+F,W-2*F,H-2*F);
+ R(X-40,YY+H+12,W+80,30,mix('#FFFFFF','#59636A',n),4);
+ // papir
+ const PX=694,PY=1150;let px=1200,sk=0;
+ if(t<T[1])px=1200-(1200-PX)*io((t-T[0]-.6)/.8);
+ else if(t<T[2]){const u=io((t-T[1]-.45)/.75);px=PX+560*u;sk=.12*u}
+ else if(t<T[3]){const u=t-T[2];px=1200-(1200-PX)*io((u-.15)/.45);if(u>.95)px+=13*Math.abs(Math.sin((u-.95)*7)),sk=.02*Math.sin((u-.95)*14)}
+ if(window.STORY)px=PX;
+ if(t<T[3]&&px<1190)paper(px,PY,sk);
+ if(!window.STORY)wind(t,leak);
+ sash(window.STORY?0:a,n,t>T[3]?io((t-T[3]-1.3)/.4)*(1-n):0,t);
+ // strelice i oznake
+ if(!window.STORY){
+ if(t>T[1]&&t<T[2]){arrow(880,1100,io((t-T[1]-.1)/.2)*(1-io((t-T[1]-1.1)/.3)));tag('Pušta vazduh',620,1440,D,'#fff',io((t-T[1]-1.1)/.25)*(1-io((t-T[2]+.15)/.15)))}
+ if(t>T[2]&&t<T[3]){arrow(880+13*Math.abs(Math.sin((t-T[2]-.95)*7)),1100,io((t-T[2]-.9)/.2)*(1-io((t-T[3]+.15)/.15)));tag('Dobro zatvara',600,1440,Y,D,io((t-T[2]-1.3)/.25)*(1-io((t-T[3]+.15)/.15)))}
+ if(t>T[3]){const e=1-io((t-T[4]+.1)/.15);
+  const l=(x0,y0,x1,y1,al)=>{c.globalAlpha=al;c.strokeStyle=D;c.lineWidth=5;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();c.globalAlpha=1};
+  const g=io((t-T[3]-.6)/.3)*e,h=io((t-T[3]-1.3)/.3)*e,p=P(SW,70,31,O);
+  l(X+W-F,900,830,900,g);tag('Dihtung',800,862,D,'#fff',g);
+  l(p[0]+10,p[1],830,p[1],h);tag('Okov',800,p[1]-38,D,'#fff',h);
+  const m=io((t-T[3]-1.5)/.3)*e;c.globalAlpha=m;R(72,1476,936,84,D);txt('Okovi: Siegenia Titan, Vorne, Stublina',104,1533,42,500,'#fff',m);c.globalAlpha=1}}
+ // tekst
+ txt('Petar Pan Semlin',72,290,34,700,fg);
+ if(window.STORY){txt('Duva kroz',72,430,120,700,fg);txt('prozor?',72,555,120,700,fg);txt('Proveri listom papira, u novom rilsu.',72,645,48,500,fg);return}
+ if(t<T[0]){const q=1-io((t-T[0]+.25)/.25);txt('Duva kroz',72,430,128,700,fg,q);txt('prozor?',72,560,128,700,fg,q);txt('Proveri listom papira.',72,655,54,500,fg,q)}
+ else if(t<T[4]){let i=3;while(t<T[i])i--;const u=t-T[i],q=io(u/.2)*(1-io((t-T[i+1]+.15)/.15));txt(S[i][0],72,420,108,700,fg,q);txt(S[i][1],72,510,54,500,fg,q);txt(S[i][2],72,582,54,500,fg,q)}
+ else{const q=io((t-T[4]-.05)/.4);txt('I dalje duva?',72,420,116,700,fg,q);txt('Novi prozori, PVC i ALU,',72,500,50,500,fg,q);txt('iz naše proizvodnje, sa ugradnjom.',72,566,50,500,fg,q);c.globalAlpha=q;c.fillStyle=Y;c.fillRect(72,612,500,104);txt('064 999 7771',104,689,64,700,D,q)}
+}</script>
